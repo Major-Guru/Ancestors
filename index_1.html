@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MMMUT Hostel Directory</title>
+    <meta name="google-signin-client_id" content="921586805172-kfspb2ung17prnduj88flb1on3c027ic.apps.googleusercontent.com">
+    <script src="https://apis.google.com/js/platform.js" async defer></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Toast Notification -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <h2>MMMUT Hostels</h2>
+            </div>
+            <div class="nav-menu" id="nav-menu">
+                <a href="#" class="nav-link" data-view="landing">Home</a>
+                <a href="#" class="nav-link" data-view="registration" id="join-link">Join Directory</a>
+                <a href="#" class="nav-link" data-view="profile" id="profile-link" style="display: none;">My Profile</a>
+                <a href="#" class="nav-link admin-link" data-view="admin" id="admin-link" style="display: none;">Admin</a>
+            </div>
+            <div class="auth-section">
+                <div id="user-info" class="user-info" style="display: none;">
+                    <div class="user-avatar">
+                        <img id="user-avatar-img" src="" alt="User Avatar" style="display: none;">
+                        <span id="user-initials"></span>
+                    </div>
+                    <div class="user-details">
+                        <span id="user-name"></span>
+                        <span id="user-roll-number" class="user-roll"></span>
+                        <span id="admin-badge" class="admin-badge" style="display: none;">Admin</span>
+                    </div>
+                    <button class="btn btn--outline btn--sm" id="logout-btn">Sign Out</button>
+                </div>
+                <div id="google-signin-button" class="google-signin-wrapper">
+                    <div class="g-signin2" data-onsuccess="onSignIn" data-theme="dark" data-longtitle="true"></div>
+                </div>
+            </div>
+            <div class="nav-toggle" id="nav-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb" id="breadcrumb">
+        <div class="container">
+            <span id="breadcrumb-text">Home</span>
+        </div>
+    </div>
+
+    <main id="main-content">
+        <!-- Landing Page -->
+        <div id="landing-view" class="view active">
+            <section class="hero">
+                <div class="container">
+                    <div class="hero-content">
+                        <h1 class="hero-title">MMMUT Hostel Community Directory</h1>
+                        <p class="hero-subtitle">Connect with your fellow students across all hostels</p>
+                        <div class="hero-actions">
+                            <button class="btn btn--primary btn--lg" data-view="registration">
+                                Join Directory
+                            </button>
+                            <div class="auth-requirement">
+                                <small>Sign in with your @mmmut.ac.in Google account to join</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="hostels-section">
+                <div class="container">
+                    <h2 class="section-title">Our Hostels</h2>
+                    <div class="hostels-grid" id="hostels-grid">
+                        <!-- Hostel cards will be populated by JavaScript -->
+                    </div>
+                </div>
+            </section>
+
+            <section class="stats-section">
+                <div class="container">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number" id="total-members">0</div>
+                            <div class="stat-label">Total Members</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="total-branches">0</div>
+                            <div class="stat-label">Branches</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">4</div>
+                            <div class="stat-label">Hostels</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Hostel Detail View -->
+        <div id="hostel-view" class="view">
+            <section class="hostel-header">
+                <div class="container">
+                    <div class="hostel-title-section">
+                        <h1 id="hostel-name">Hostel Name</h1>
+                        <p class="member-count">
+                            <span id="hostel-member-count">0</span> members
+                        </p>
+                    </div>
+                    
+                    <div class="filters-section">
+                        <div class="search-box">
+                            <input type="text" id="member-search" placeholder="Search members..." class="form-control">
+                        </div>
+                        <div class="filter-controls">
+                            <select id="branch-filter" class="form-control">
+                                <option value="">All Branches</option>
+                            </select>
+                            <select id="room-filter" class="form-control">
+                                <option value="">All Rooms</option>
+                                <option value="F">F Block</option>
+                                <option value="G">G Block</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="members-section">
+                <div class="container">
+                    <div class="members-grid" id="members-grid">
+                        <!-- Member cards will be populated by JavaScript -->
+                    </div>
+                    <div class="no-results" id="no-results" style="display: none;">
+                        <p>No members found matching your criteria.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- User Profile View -->
+        <div id="profile-view" class="view">
+            <section class="profile-section">
+                <div class="container">
+                    <div class="profile-header">
+                        <h1>My Profile</h1>
+                        <p>Manage your directory information</p>
+                    </div>
+
+                    <div class="profile-content">
+                        <div id="user-profile-card" class="profile-card">
+                            <!-- User's profile information will be populated -->
+                        </div>
+
+                        <div class="profile-actions">
+                            <button class="btn btn--primary" id="edit-profile-btn">Edit Profile</button>
+                            <button class="btn btn--outline btn--danger" id="delete-profile-btn">Request Deletion</button>
+                        </div>
+
+                        <div id="profile-requests" class="profile-requests">
+                            <h3>Pending Requests</h3>
+                            <div id="pending-requests-list">
+                                <!-- Pending requests will be populated -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Registration Form View -->
+        <div id="registration-view" class="view">
+            <section class="registration-section">
+                <div class="container">
+                    <div class="form-container">
+                        <div class="form-header">
+                            <h1>Join the Directory</h1>
+                            <div class="progress-bar">
+                                <div class="progress" id="progress-bar"></div>
+                            </div>
+                            <div class="step-indicator">
+                                Step <span id="current-step">1</span> of <span id="total-steps">4</span>
+                            </div>
+                        </div>
+
+                        <form id="registration-form">
+                            <!-- Step 1: Basic Info -->
+                            <div class="form-step active" id="step-1">
+                                <h2>Basic Information</h2>
+                                <div class="form-group">
+                                    <label class="form-label">Email *</label>
+                                    <input type="email" name="email" id="user-email-field" class="form-control" readonly>
+                                    <small class="form-help">Pre-filled with your Google account email</small>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Roll Number *</label>
+                                    <input type="text" name="roll_number" id="roll-number-input" class="form-control" readonly>
+                                    <small class="form-help">Automatically extracted from your email</small>
+                                    <div class="roll-visibility-control">
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" name="show_roll_number" id="show-roll-checkbox">
+                                            <span class="checkmark"></span>
+                                            Display my roll number publicly in the directory
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Hostel *</label>
+                                    <select name="hostel" class="form-control" required>
+                                        <option value="">Select Hostel</option>
+                                        <option value="Tagore">Tagore Bhavan</option>
+                                        <option value="VS">Vishwesaraya Bhavan (VS)</option>
+                                        <option value="Tilak">Tilak Bhavan</option>
+                                        <option value="NGH">New Girls Hostel (NGH)</option>
+                                    </select>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label">Room Code *</label>
+                                        <select name="room_code" class="form-control" required>
+                                            <option value="">Select</option>
+                                            <option value="F">F</option>
+                                            <option value="G">G</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Room Number *</label>
+                                        <input type="number" name="room_number" class="form-control" placeholder="e.g. 23" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Full Name *</label>
+                                    <input type="text" name="name" class="form-control" placeholder="Your full name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Branch *</label>
+                                    <select name="branch" class="form-control" required>
+                                        <option value="">Select Branch</option>
+                                        <option value="CSE">Computer Science & Engineering</option>
+                                        <option value="IT">Information Technology</option>
+                                        <option value="ECE">Electronics & Communication</option>
+                                        <option value="EE">Electrical Engineering</option>
+                                        <option value="ECE(IOT)">ECE (Internet of Things)</option>
+                                        <option value="CE">Civil Engineering</option>
+                                        <option value="CHE">Chemical Engineering</option>
+                                        <option value="ME">Mechanical Engineering</option>
+                                        <option value="BBA">Bachelor of Business Administration</option>
+                                        <option value="BPharma">Bachelor of Pharmacy</option>
+                                    </select>
+                                </div>
+                                <div id="duplicate-warning" class="duplicate-warning" style="display: none;">
+                                    <span class="warning-icon">⚠️</span>
+                                    <span>This roll number already exists in the system</span>
+                                </div>
+                            </div>
+
+                            <!-- Step 2: Contact & Social -->
+                            <div class="form-step" id="step-2">
+                                <h2>Contact & Social Media</h2>
+                                <div class="form-group">
+                                    <label class="form-label">Phone Number</label>
+                                    <input type="tel" name="phone" class="form-control" placeholder="Your contact number">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">LinkedIn Profile</label>
+                                    <input type="url" name="linkedin" class="form-control" placeholder="https://linkedin.com/in/yourprofile">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Instagram Handle</label>
+                                    <input type="text" name="instagram" class="form-control" placeholder="your_instagram_handle">
+                                </div>
+                            </div>
+
+                            <!-- Step 3: Messages -->
+                            <div class="form-step" id="step-3">
+                                <h2>Messages</h2>
+                                <div class="form-group">
+                                    <label class="form-label">Message for Juniors</label>
+                                    <textarea name="tagline" class="form-control" rows="3" placeholder="Share an inspiring message for your juniors..."></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Feedback for Developer</label>
+                                    <textarea name="developer_message" class="form-control" rows="3" placeholder="Share your thoughts about this platform..."></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Rate this Website</label>
+                                    <div class="star-rating">
+                                        <input type="radio" name="rating" value="5" id="star5">
+                                        <label for="star5">★</label>
+                                        <input type="radio" name="rating" value="4" id="star4">
+                                        <label for="star4">★</label>
+                                        <input type="radio" name="rating" value="3" id="star3">
+                                        <label for="star3">★</label>
+                                        <input type="radio" name="rating" value="2" id="star2">
+                                        <label for="star2">★</label>
+                                        <input type="radio" name="rating" value="1" id="star1">
+                                        <label for="star1">★</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Step 4: Consent -->
+                            <div class="form-step" id="step-4">
+                                <h2>Privacy & Consent</h2>
+                                <div class="form-group">
+                                    <div class="consent-text">
+                                        <p>By submitting your details, you agree to the collection and display of your information (name, year, branch, room, contact) for the hostel member directory. Participation is voluntary, and you can ask for your information to be changed or removed at any time by contacting the administrator.</p>
+                                        <p>Your data will only be shown to residents and authorized members, never sold or used for any other purpose. Proper security is in place to protect your privacy. Please only share the requested, non-sensitive information.</p>
+                                        <p>By submitting, you confirm you understand and accept these terms. If you have questions or wish to update your data, contact the site administrator.</p>
+                                        <p><strong>Admin Email:</strong> 2024021271@mmmut.ac.in</p>
+                                    </div>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" name="consent" required>
+                                        <span class="checkmark"></span>
+                                        I agree to the privacy policy and terms stated above *
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="form-navigation">
+                                <button type="button" class="btn btn--outline" id="prev-btn" onclick="previousStep()" style="display: none;">Previous</button>
+                                <button type="button" class="btn btn--primary" id="next-btn" onclick="nextStep()">Next</button>
+                                <button type="submit" class="btn btn--primary" id="submit-btn" style="display: none;">Submit</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Success View -->
+        <div id="success-view" class="view">
+            <section class="success-section">
+                <div class="container">
+                    <div class="success-content">
+                        <div class="success-icon">✅</div>
+                        <h1>Registration Successful!</h1>
+                        <p>Thank you for joining the MMMUT Hostel Directory. Your submission has been received and is under review.</p>
+                        <p>You will be notified once your profile is approved and visible in the directory.</p>
+                        <button class="btn btn--primary" data-view="landing">Return to Home</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Admin Dashboard -->
+        <div id="admin-view" class="view">
+            <section class="admin-section">
+                <div class="container">
+                    <div class="admin-header">
+                        <h1>Admin Dashboard</h1>
+                        <div class="admin-actions">
+                            <button class="btn btn--outline" onclick="exportData()">Export Data</button>
+                        </div>
+                    </div>
+
+                    <div class="admin-stats">
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-number" id="admin-total-members">0</div>
+                                <div class="stat-label">Total Members</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="admin-pending">0</div>
+                                <div class="stat-label">Pending Approval</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="admin-approved">0</div>
+                                <div class="stat-label">Approved</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="admin-duplicates">0</div>
+                                <div class="stat-label">Duplicate Attempts</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="admin-tabs">
+                        <button class="tab-btn active" onclick="showAdminTab('members')">All Members</button>
+                        <button class="tab-btn" onclick="showAdminTab('pending')">Pending Approval</button>
+                        <button class="tab-btn" onclick="showAdminTab('edit-requests')">Edit Requests</button>
+                        <button class="tab-btn" onclick="showAdminTab('delete-requests')">Delete Requests</button>
+                        <button class="tab-btn" onclick="showAdminTab('duplicates')">Duplicate Attempts</button>
+                        <button class="tab-btn" onclick="showAdminTab('feedback')">Feedback</button>
+                    </div>
+
+                    <div class="admin-content">
+                        <div id="admin-members" class="admin-tab-content active">
+                            <div class="members-table" id="admin-members-list">
+                                <!-- Admin members list will be populated -->
+                            </div>
+                        </div>
+                        
+                        <div id="admin-pending" class="admin-tab-content">
+                            <div class="members-table" id="admin-pending-list">
+                                <!-- Pending members list will be populated -->
+                            </div>
+                        </div>
+
+                        <div id="admin-edit-requests" class="admin-tab-content">
+                            <div class="requests-table" id="admin-edit-requests-list">
+                                <!-- Edit requests will be populated -->
+                            </div>
+                        </div>
+
+                        <div id="admin-delete-requests" class="admin-tab-content">
+                            <div class="requests-table" id="admin-delete-requests-list">
+                                <!-- Delete requests will be populated -->
+                            </div>
+                        </div>
+
+                        <div id="admin-duplicates" class="admin-tab-content">
+                            <div class="duplicates-table" id="admin-duplicates-list">
+                                <!-- Duplicate attempts will be populated -->
+                            </div>
+                        </div>
+                        
+                        <div id="admin-feedback" class="admin-tab-content">
+                            <div class="feedback-list" id="admin-feedback-list">
+                                <!-- Feedback list will be populated -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirm-modal" class="modal hidden">
+        <div class="modal-overlay">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="confirm-title">Confirm Action</h3>
+                </div>
+                <div class="modal-body">
+                    <p id="confirm-message">Are you sure?</p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn--outline" id="confirm-cancel">Cancel</button>
+                    <button class="btn btn--primary" id="confirm-ok">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
